@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0;">
+    <meta charset="UTF-8">
+    <title>Title</title>
+
+    <style>
+        body {
+            background-image: url("img/xing.png");
+
+        }
+
+        .basketball {
+            width: 25px;
+            height: 25px;
+            position: fixed;
+        }
+
+        #kunkun {
+            width: 100px;
+            height: 140px;
+            position: fixed;
+            background-image: url("img/kun1.png");
+            background-size: cover;
+        }
+
+        #board {
+            color: aliceblue;
+            position: fixed;
+            top: 10vh;
+        }
+
+        .dingzhen {
+            width: 60px;
+            position: fixed;
+
+        }
+
+        audio {
+            position: fixed;
+            right: 0;
+        }
+
+
+        h1 {
+            color: aliceblue;
+            position: fixed;
+            text-align: center;
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+<audio src="audio/kunkun.mp3" id="bgm" autoplay></audio>
+<audio src="audio/你干嘛.mp3" id="death_audio"></audio>
+<h1>坤坤大战丁真 </h1>
+<img src="img/dingzhen.png" class="dingzhen">
+<div id="kunkun"></div>
+<script src="js/jquery-3.6.1.min.js"></script>
+<div id="board"><h3 id="score">我的得分：
+    <div><span>0</span>
+    </div>
+</h3>
+<h3 id="level">关卡：
+    <div><span>0</span>
+    </div>
+
+</h3></div>
+<script>
+    function getUrlParam(name) {
+        let reg = new RegExp("(^|&)" + name + "=([^&]*)(&|$)"); //构造一个含有目标参数的正则表达式对象
+        let r = window.location.search.substr(1).match(reg);  //匹配目标参数
+        if (r != null) return unescape(r[2]);
+        return null; //返回参数值
+    }
+
+    let basketballs = []
+    let dingzhens = []
+    let x = 500, y = 500
+    let template = '<img class="basketball" src="img/lanqiu.png" alt="" id="ID">'
+    let i = 0
+    setInterval(function () {
+        i++
+        $("body").prepend(template.replace("ID", "lanqiu-" + i))
+        basketballs.push({x: x - 12, y: y - 12, id: "lanqiu-" + i})
+        $("#lanqiu-" + i).css("top", y - 12)
+        $("#lanqiu-" + i).css("left", x - 12)
+    }, 200)
+    $(document).mousemove(function (e) {
+        x = e.clientX
+        y = e.clientY
+        $("#kunkun").css("top", y - 70)
+        $("#kunkun").css("left", x - 50)
+
+    });
+
+    function RandomNumBoth(Min, Max) {
+
+        let Range = Max - Min;
+
+        let Rand = Math.random();
+
+        return Min + Math.round(Rand * Range);
+    }
+
+    let score = 0
+    let template_dingzhen = '<img src="img/dingzhen.png" class="dingzhen" alt="" id="QW">'
+    let j = 0
+    let level = getUrlParam("level")//设置关卡变量
+
+    if(level == null){
+        level = 1
+    }
+    else {
+        level = parseInt(level)
+    }
+    $("#level span").text(level)
+    setInterval(function () {
+        let random = RandomNumBoth(0, $("body").width())
+        j++
+        $("body").prepend(template_dingzhen.replace("QW", "dingzhen-" + j))
+        dingzhens.push({x: random, y: 0, id: "dingzhen-" + j})
+        $("#dingzhen-" + j).css("left", random)
+    }, 200/level)//对丁真数量的影响
+    let kuns = ["img/kun1.png", "img/kun2.png", "img/kun3.png", "img/kun4.png", "img/kun5.png"]//插入图片
+    let k = 0
+    setInterval(function () {
+        $("#kunkun").css("background-image", "url(" + kuns[k] + ")")
+        if (k == 4) {
+            k = 0
+        } else {
+            k++
+        }
+    }, 100)//多少ms变化1次（动图）
+    let n = 0
+    setInterval(function () {
+        for (let basketball of basketballs) {
+            basketball.y -= $("body").height() / 10
+            if (basketball.y <= 0) {
+                $("#" + basketball.id).remove()
+                basketballs.splice(n, 1)
+            }//插入篮球定义速度，并使其消失
+            $("#" + basketball.id).css("left", basketball.x)
+            $("#" + basketball.id).css("top", basketball.y)
+
+            let m = 0
+            for (let dingzhen of dingzhens) {
+                if (Math.sqrt(Math.abs((dingzhen.x - basketball.x) * (dingzhen.x - basketball.x) + (dingzhen.y - basketball.y) * (dingzhen.y - basketball.y))) <= 40) {
+                    $("#" + dingzhen.id).remove()
+                    dingzhens.splice(m, 1)
+                    score++
+                    $("#score span").text(score)
+                    $("#" + basketball.id).remove()
+                    basketballs.splice(n, 1)//被击中后丁真消失
+                    if (score>=level*10){ //击败丁真数目
+                        alert("VICTORY")
+                        window.location.href="game.html?level="+(level+1)//下一关卡
+                    }
+
+                }
+                m++
+            }
+            n++
+        }
+        let o = 0
+        for (let dingzhen of dingzhens) {
+            dingzhen.y += $("body").height() / 50*level //丁真速度
+
+            if (dingzhen.y >= $(window).height()) {
+                $("#" + dingzhen.id).remove()
+                dingzhens.splice(o, 1)//多余丁真消失
+            }
+            o++
+            $("#" + dingzhen.id).css("left", dingzhen.x)
+            $("#" + dingzhen.id).css("top", dingzhen.y)
+            let dead = false
+            if (Math.sqrt(Math.abs((dingzhen.x - x) * (dingzhen.x - x) + (dingzhen.y - y) * (dingzhen.y - y))) <= 50 && !dead) {//计算碰撞体积
+                dead = true
+                let death_audio = $("#death_audio")[0]
+                let bgm = $("#bgm")[0]
+                bgm.pause()
+                death_audio.play()
+                alert("GAME OVER")//被击中后游戏结束
+                window.location.href = "index.html"
+            }
+
+        }
+    }, 20)
+</script>
+<canvas id="ikun" width="" height=""></canvas>
+
+</body>
+</html>

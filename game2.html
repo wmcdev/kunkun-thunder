@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>坤坤大战丁真</title>
+</head>
+<style>
+  #forever{
+    position: fixed;
+    text-align: center;
+    width: 10vw;
+    height:10vh;
+    top: 40vh;
+    left: 45vw;
+    background-color: rgba(0,0,0,0);
+  }
+  #reciprocal{
+    position: fixed;
+    text-align: center;
+    width: 10vw;
+    height:10vh;
+    top: 50vh;
+    left: 45vw;
+    background-color: rgba(0,0,0,0);
+  }
+  video{
+    position: fixed;
+
+  }
+</style>
+<body>
+<video src="video/kun.mp4" autoplay></video>
+<button id="forever">无尽模式</button>
+<button id="reciprocal">限时挑战</button>
+<script src="js/jquery-3.6.1.min.js"></script>
+<script>
+  $("#forever").click(function (){
+    window.location.href="game.html"
+  })
+  $("#reciprocal").click(function (){
+    window.location.href="game3.html"
+  })
+</script>
+</body>
+</html>
